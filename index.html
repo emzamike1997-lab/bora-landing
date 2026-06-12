@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BORA — AI Contract Analysis for South Africa</title>
+  <meta name="description" content="BORA analyses South African contracts, leases, and employment agreements for hidden legal risks in under 60 seconds. Plain English. No lawyer required." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #1B2A4A;
+      --gold:   #C9A84C;
+      --gold-light: #DFC07A;
+      --white:  #FFFFFF;
+      --text:   #2C2C2C;
+      --bg-light: #F8F9FA;
+      --border: #E2E6EA;
+      --red:    #C0392B;
+      --amber:  #D68910;
+      --green:  #1E8449;
+      --shadow: 0 4px 24px rgba(27,42,74,0.10);
+      --shadow-lg: 0 8px 40px rgba(27,42,74,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--white);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Playfair Display', serif;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ──────────────────────────────
+       BUTTONS
+    ────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+      border: 2px solid transparent;
+      min-height: 48px;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--navy);
+      border-color: var(--gold);
+    }
+    .btn-gold:hover { background: var(--gold-light); border-color: var(--gold-light); }
+
+    .btn-navy {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+    .btn-navy:hover { background: #243559; border-color: #243559; }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--navy);
+      border-color: var(--navy);
+    }
+    .btn-outline:hover { background: var(--navy); color: var(--white); }
+
+    .btn-outline-white {
+      background: transparent;
+      color: var(--white);
+      border-color: var(--white);
+    }
+    .btn-outline-white:hover { background: var(--white); color: var(--navy); }
+
+    .btn-lg { padding: 18px 36px; font-size: 17px; }
+    .btn-xl { padding: 20px 48px; font-size: 18px; border-radius: 8px; }
+
+    /* ──────────────────────────────
+       NAVIGATION
+    ────────────────────────────── */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow 0.3s;
+    }
+    #navbar.scrolled { box-shadow: var(--shadow); }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 32px;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 2px;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      transition: color 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+    .nav-cta { flex-shrink: 0; }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 8px;
+      background: none;
+      border: none;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--navy);
+      transition: all 0.3s;
+      border-radius: 2px;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 68px; left: 0; right: 0;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px 24px;
+      z-index: 999;
+      box-shadow: var(--shadow);
+    }
+    .mobile-menu.open { display: block; }
+    .mobile-menu ul { list-style: none; }
+    .mobile-menu ul li { border-bottom: 1px solid var(--border); }
+    .mobile-menu ul li a {
+      display: block;
+      padding: 14px 0;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .mobile-menu .btn { width: 100%; margin-top: 16px; }
+
+    /* ──────────────────────────────
+       HERO
+    ────────────────────────────── */
+    #hero {
+      padding: 140px 0 80px;
+      background: var(--white);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .hero-text h1 {
+      font-size: clamp(36px, 4.5vw, 54px);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.15;
+      margin-bottom: 24px;
+    }
+
+    .hero-text p {
+      font-size: 18px;
+      color: #555;
+      line-height: 1.7;
+      margin-bottom: 36px;
+      max-width: 480px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Hero mockup animation */
+    .hero-mockup {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      min-height: 340px;
+      overflow: hidden;
+    }
+
+    .mockup-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mockup-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--bg-light);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--navy);
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .mockup-filename {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .mockup-filesize {
+      font-size: 11px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .mockup-progress-bar {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .mockup-progress-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 4px;
+      animation: progressFill 2s ease-in-out infinite;
+      width: 0%;
+    }
+    @keyframes progressFill {
+      0% { width: 0%; }
+      60% { width: 100%; }
+      100% { width: 100%; }
+    }
+
+    .mockup-status {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 24px;
+    }
+    .mockup-status span {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .mockup-risks { display: flex; flex-direction: column; gap: 10px; }
+
+    .risk-badge {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .risk-badge.red { background: #FDF0EF; border-left: 3px solid var(--red); animation: riskAppear 0.5s ease forwards 2.2s; }
+    .risk-badge.amber { background: #FEF9ED; border-left: 3px solid var(--amber); animation: riskAppear 0.5s ease forwards 2.7s; }
+    .risk-badge.green { background: #EAF6EF; border-left: 3px solid var(--green); animation: riskAppear 0.5s ease forwards 3.2s; }
+
+    @keyframes riskAppear {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .risk-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .red .risk-dot { background: var(--red); }
+    .amber .risk-dot { background: var(--amber); }
+    .green .risk-dot { background: var(--green); }
+
+    .risk-label {
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .red .risk-label { color: var(--red); }
+    .amber .risk-label { color: var(--amber); }
+    .green .risk-label { color: var(--green); }
+
+    .risk-text { color: var(--text); font-size: 13px; font-weight: 500; }
+
+    .mockup-scanning {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      animation: scanLine 2s ease-in-out 0.3s 1 forwards;
+      transform: translateY(0);
+      opacity: 0;
+    }
+    @keyframes scanLine {
+      0% { opacity: 1; top: 0; }
+      100% { opacity: 0; top: 100%; }
+    }
+
+    /* Trust bar */
+    .trust-bar {
+      margin-top: 64px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .trust-bar p {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #999;
+      margin-bottom: 24px;
+    }
+    .trust-logos {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+    .trust-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+    }
+    .trust-logo:hover { opacity: 0.8; }
+    .trust-logo i { font-size: 22px; color: var(--navy); }
+    .trust-logo span { font-size: 11px; font-weight: 600; color: #888; letter-spacing: 0.5px; }
+
+    /* ──────────────────────────────
+       SECTION SHARED STYLES
+    ────────────────────────────── */
+    section { padding: 96px 0; }
+    section.bg-light { background: var(--bg-light); }
+    section.bg-navy { background: var(--navy); }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    .section-heading {
+      font-size: clamp(28px, 3.5vw, 42px);
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+    .section-heading.light { color: var(--white); }
+
+    .section-sub {
+      font-size: 18px;
+      color: #666;
+      line-height: 1.7;
+      max-width: 560px;
+    }
+    .section-sub.light { color: rgba(255,255,255,0.75); }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+    .section-header .section-sub { margin: 0 auto; }
+
+    /* ──────────────────────────────
+       PROBLEM SECTION
+    ────────────────────────────── */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+
+    .problem-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 28px;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .problem-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+
+    .problem-icon {
+      width: 52px;
+      height: 52px;
+      background: rgba(201,168,76,0.12);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    .problem-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--navy);
+    }
+    .problem-card p { font-size: 15px; line-height: 1.7; color: #555; }
+
+    /* ──────────────────────────────
+       HOW IT WORKS
+    ────────────────────────────── */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      margin-bottom: 64px;
+    }
+
+    .step {
+      text-align: center;
+      padding: 0 16px;
+      position: relative;
+    }
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 36px;
+      right: -20px;
+      width: 40px;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 72px;
+      height: 72px;
+      background: var(--navy);
+      border-radius: 50%;
+      color: var(--gold);
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+
+    .step h3 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+    .step p { font-size: 15px; color: #555; line-height: 1.7; }
+
+    .video-placeholder {
+      background: var(--navy);
+      border-radius: 16px;
+      padding: 80px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .video-placeholder::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .play-btn {
+      width: 80px;
+      height: 80px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 28px;
+      color: var(--navy);
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+    .play-btn::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 2px solid rgba(201,168,76,0.3);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.15); opacity: 0; }
+    }
+    .video-placeholder:hover .play-btn { transform: scale(1.08); box-shadow: 0 8px 24px rgba(201,168,76,0.4); }
+    .video-placeholder p {
+      color: rgba(255,255,255,0.85);
+      font-size: 17px;
+      font-weight: 500;
+    }
+
+    /* ──────────────────────────────
+       WHAT BORA ANALYSES
+    ────────────────────────────── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    .feature-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 12px;
+      padding: 36px 30px;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .feature-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+
+    .feature-icon {
+      width: 52px;
+      height: 52px;
+      background: rgba(201,168,76,0.1);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    .feature-card h3 { font-size: 20px; margin-bottom: 12px; }
+    .feature-card p { font-size: 15px; color: #555; line-height: 1.7; }
+
+    /* ──────────────────────────────
+       TESTIMONIALS
+    ────────────────────────────── */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .testimonial-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 28px;
+      position: relative;
+      transition: box-shadow 0.2s;
+    }
+    .testimonial-card:hover { box-shadow: var(--shadow-lg); }
+
+    .testimonial-stars {
+      color: var(--gold);
+      font-size: 14px;
+      margin-bottom: 16px;
+      letter-spacing: 2px;
+    }
+
+    .testimonial-quote {
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text);
+      margin-bottom: 24px;
+      font-style: italic;
+    }
+    .testimonial-quote::before {
+      content: '"';
+      font-family: 'Playfair Display', serif;
+      font-size: 48px;
+      color: var(--gold);
+      line-height: 0.5;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .testimonial-author {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .testimonial-title {
+      font-size: 12px;
+      color: #888;
+      margin-top: 3px;
+    }
+
+    .testimonials-note {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    /* ──────────────────────────────
+       PRICING
+    ────────────────────────────── */
+    .pricing-banner {
+      background: rgba(201,168,76,0.12);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 8px;
+      padding: 12px 20px;
+      text-align: center;
+      margin-bottom: 48px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .pricing-banner i { color: var(--gold); margin-right: 8px; }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .pricing-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 24px;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .pricing-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+
+    .pricing-card.featured {
+      background: var(--gold);
+      border-color: var(--gold);
+      transform: scale(1.04);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+    .pricing-card.featured:hover { transform: scale(1.04) translateY(-3px); }
+
+    .pricing-card.dark {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--white);
+    }
+
+    .pricing-badge {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .pricing-plan {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .pricing-card.featured .pricing-plan { color: var(--navy); }
+    .pricing-card.dark .pricing-plan { color: var(--gold); }
+
+    .pricing-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .pricing-card.featured .pricing-price { color: var(--navy); }
+    .pricing-card.dark .pricing-price { color: var(--white); }
+
+    .pricing-period {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 28px;
+    }
+    .pricing-card.featured .pricing-period { color: rgba(27,42,74,0.7); }
+    .pricing-card.dark .pricing-period { color: rgba(255,255,255,0.6); }
+
+    .pricing-divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 24px;
+    }
+    .pricing-card.featured .pricing-divider { background: rgba(27,42,74,0.2); }
+    .pricing-card.dark .pricing-divider { background: rgba(255,255,255,0.15); }
+
+    .pricing-features {
+      list-style: none;
+      flex: 1;
+      margin-bottom: 28px;
+    }
+    .pricing-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text);
+      padding: 6px 0;
+    }
+    .pricing-card.featured .pricing-features li { color: var(--navy); }
+    .pricing-card.dark .pricing-features li { color: rgba(255,255,255,0.85); }
+    .pricing-features li i {
+      color: var(--green);
+      font-size: 13px;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+    .pricing-card.featured .pricing-features li i { color: var(--navy); }
+    .pricing-card.dark .pricing-features li i { color: var(--gold); }
+
+    /* ──────────────────────────────
+       FAQ
+    ────────────────────────────── */
+    .faq-list { max-width: 760px; margin: 0 auto; }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .faq-question {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 0;
+      cursor: pointer;
+      gap: 16px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--navy);
+      min-height: 48px;
+      user-select: none;
+    }
+    .faq-question:hover { color: var(--gold); }
+
+    .faq-chevron {
+      color: var(--gold);
+      font-size: 16px;
+      transition: transform 0.3s;
+      flex-shrink: 0;
+    }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+    .faq-item.open .faq-answer { max-height: 300px; }
+    .faq-answer p {
+      padding-bottom: 24px;
+      font-size: 15px;
+      line-height: 1.75;
+      color: #555;
+    }
+
+    /* ──────────────────────────────
+       FINAL CTA
+    ────────────────────────────── */
+    #final-cta {
+      background: var(--navy);
+      text-align: center;
+      padding: 120px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    #final-cta::before {
+      content: '';
+      position: absolute;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(201,168,76,0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    #final-cta h2 {
+      color: var(--white);
+      font-size: clamp(28px, 3.5vw, 44px);
+      max-width: 640px;
+      margin: 0 auto 20px;
+    }
+    #final-cta p {
+      color: rgba(255,255,255,0.75);
+      font-size: 18px;
+      margin-bottom: 40px;
+    }
+    #final-cta small {
+      display: block;
+      margin-top: 20px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* ──────────────────────────────
+       FOOTER
+    ────────────────────────────── */
+    footer {
+      background: #111C2E;
+      color: rgba(255,255,255,0.75);
+      padding: 72px 0 0;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.5fr;
+      gap: 48px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .footer-brand .nav-logo { display: block; margin-bottom: 12px; }
+    .footer-tagline {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      font-style: italic;
+      margin-bottom: 16px;
+    }
+    .footer-desc {
+      font-size: 14px;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 24px;
+    }
+
+    .footer-socials { display: flex; gap: 12px; }
+    .footer-socials a {
+      width: 38px;
+      height: 38px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.6);
+      font-size: 15px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .footer-socials a:hover { background: var(--gold); color: var(--navy); }
+
+    .footer-col h4 {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 12px; }
+    .footer-col ul li a {
+      font-size: 14px;
+      color: rgba(255,255,255,0.6);
+      transition: color 0.2s;
+    }
+    .footer-col ul li a:hover { color: var(--white); }
+
+    .footer-contact p {
+      font-size: 14px;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .footer-contact i { color: var(--gold); width: 16px; }
+
+    .footer-bottom {
+      padding: 20px 0;
+      text-align: center;
+      font-size: 13px;
+      color: rgba(255,255,255,0.35);
+    }
+
+    /* ──────────────────────────────
+       SCROLL ANIMATIONS
+    ────────────────────────────── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .fade-up-delay-1 { transition-delay: 0.1s; }
+    .fade-up-delay-2 { transition-delay: 0.2s; }
+    .fade-up-delay-3 { transition-delay: 0.3s; }
+
+    /* ──────────────────────────────
+       RESPONSIVE
+    ────────────────────────────── */
+    @media (max-width: 1024px) {
+      .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+      .pricing-card.featured { transform: none; }
+      .pricing-card.featured:hover { transform: translateY(-3px); }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+
+      section { padding: 64px 0; }
+
+      .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+      .hero-text h1 { font-size: 36px; }
+      .hero-text p { font-size: 16px; }
+      .hero-buttons { flex-direction: column; }
+      .hero-buttons .btn { width: 100%; }
+      .hero-mockup { min-height: auto; }
+
+      .problem-grid { grid-template-columns: 1fr; gap: 20px; }
+      .steps-grid { grid-template-columns: 1fr; gap: 32px; }
+      .step:not(:last-child)::after { display: none; }
+      .features-grid { grid-template-columns: 1fr; gap: 20px; }
+      .testimonials-grid { grid-template-columns: 1fr; gap: 20px; }
+
+      .pricing-grid {
+        display: flex;
+        overflow-x: auto;
+        gap: 16px;
+        padding-bottom: 16px;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+      }
+      .pricing-card {
+        min-width: 260px;
+        scroll-snap-align: start;
+        flex-shrink: 0;
+      }
+
+      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+
+      #final-cta { padding: 80px 0; }
+
+      .trust-logos { gap: 24px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .risk-badge, .mockup-scanning, .mockup-progress-fill, .play-btn::after {
+        animation: none !important;
+      }
+      .risk-badge { opacity: 1; transform: none; }
+      .mockup-progress-fill { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════
+       NAVIGATION
+  ═══════════════════════════════════ -->
+  <nav id="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <span class="nav-logo">BORA</span>
+
+        <ul class="nav-links">
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+
+        <!-- REPLACE WITH BORA APP URL -->
+        <a href=" https://bora-analysis.streamlit.app/" class="btn btn-gold nav-cta">Analyse a Document</a>
+
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <ul>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <!-- REPLACE WITH BORA APP URL -->
+    <a href=" https://bora-analysis.streamlit.app/" class="btn btn-gold">Analyse a Document</a>
+  </div>
+
+
+  <!-- ═══════════════════════════════════
+       HERO
+  ═══════════════════════════════════ -->
+  <section id="hero">
+    <div class="container">
+      <div class="hero-grid">
+
+        <!-- Text -->
+        <div class="hero-text">
+          <p class="section-label">AI-Powered Legal Risk Analysis</p>
+          <h1>Stop Signing Contracts You Don't Fully Understand.</h1>
+          <p>BORA analyses your South African contracts, leases, and employment agreements for hidden risks in under 60 seconds. Plain English. No lawyer required.</p>
+          <div class="hero-buttons">
+            <!-- REPLACE WITH BORA APP URL -->
+            <a href=" https://bora-analysis.streamlit.app/?plan=free" class="btn btn-gold btn-lg">
+              <i class="fa-solid fa-shield-halved"></i>
+              Analyse Your First Document Free
+            </a>
+            <a href="#how-it-works" class="btn btn-outline btn-lg">
+              <i class="fa-solid fa-play"></i>
+              See How It Works
+            </a>
+          </div>
+        </div>
+
+        <!-- Animated mockup -->
+        <div class="hero-mockup fade-up">
+          <div class="mockup-scanning"></div>
+
+          <div class="mockup-header">
+            <div class="mockup-icon">
+              <i class="fa-regular fa-file-lines"></i>
+            </div>
+            <div>
+              <div class="mockup-filename">Supplier_Agreement_2026.pdf</div>
+              <div class="mockup-filesize">284 KB · Analysing…</div>
+            </div>
+          </div>
+
+          <div class="mockup-progress-bar">
+            <div class="mockup-progress-fill"></div>
+          </div>
+          <div class="mockup-status">Reading 47 clauses against South African law… <span>complete</span></div>
+
+          <div class="mockup-risks">
+            <div class="risk-badge red">
+              <div class="risk-dot"></div>
+              <div>
+                <div class="risk-label">High Risk</div>
+                <div class="risk-text">Uncapped Penalty Clause — Clause 14.3</div>
+              </div>
+            </div>
+            <div class="risk-badge amber">
+              <div class="risk-dot"></div>
+              <div>
+                <div class="risk-label">Medium Risk</div>
+                <div class="risk-text">Asymmetrical Termination Rights — Clause 9.1</div>
+              </div>
+            </div>
+            <div class="risk-badge green">
+              <div class="risk-dot"></div>
+              <div>
+                <div class="risk-label">Within Limits</div>
+                <div class="risk-text">Deposit Within Legal Limit — Clause 4.2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust bar -->
+      <div class="trust-bar">
+        <p>Trusted by South African businesses</p>
+        <div class="trust-logos">
+          <div class="trust-logo"><i class="fa-solid fa-scale-balanced"></i><span>Law Firms</span></div>
+          <div class="trust-logo"><i class="fa-solid fa-building"></i><span>Property Managers</span></div>
+          <div class="trust-logo"><i class="fa-solid fa-users-gear"></i><span>HR Departments</span></div>
+          <div class="trust-logo"><i class="fa-solid fa-store"></i><span>Small Business</span></div>
+          <div class="trust-logo"><i class="fa-solid fa-heart-pulse"></i><span>Healthcare Practices</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════
+       PROBLEM
+  ═══════════════════════════════════ -->
+  <section id="problem" class="bg-light">
+    <div class="container">
+      <div class="section-header fade-up">
+        <p class="section-label">The Problem</p>
+        <h2 class="section-heading">Contracts Are Designed To Protect The Person Who Wrote Them. Not You.</h2>
+      </div>
+
+      <div class="problem-grid">
+        <div class="problem-card fade-up fade-up-delay-1">
+          <div class="problem-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <h3>Hidden Liability</h3>
+          <p>One uncapped penalty clause can cost your business everything. Most people never see it coming — it is buried on page 14 in language designed to be overlooked.</p>
+        </div>
+        <div class="problem-card fade-up fade-up-delay-2">
+          <div class="problem-icon"><i class="fa-solid fa-file-circle-xmark"></i></div>
+          <h3>Illegal Clauses</h3>
+          <p>Landlords and employers routinely include clauses that violate South African law. Without legal knowledge you would never know — and signing means you have accepted them.</p>
+        </div>
+        <div class="problem-card fade-up fade-up-delay-3">
+          <div class="problem-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+          <h3>CCMA Exposure</h3>
+          <p>A single procedurally unfair dismissal can cost 12 months' salary. BORA calculates your exact exposure before you sign, so you can negotiate from an informed position.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════
+       HOW IT WORKS
+  ═══════════════════════════════════ -->
+  <section id="how-it-works">
+    <div class="container">
+      <div class="section-header fade-up">
+        <p class="section-label">How It Works</p>
+        <h2 class="section-heading">Three Steps to Complete Contract Clarity</h2>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step fade-up fade-up-delay-1">
+          <div class="step-number"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+          <h3>Upload Your Document</h3>
+          <p>Drag and drop your PDF, Word document, or paste the text directly. BORA accepts any format and begins analysis immediately.</p>
+        </div>
+        <div class="step fade-up fade-up-delay-2">
+          <div class="step-number"><i class="fa-solid fa-microchip"></i></div>
+          <h3>BORA Analyses In Seconds</h3>
+          <p>Our AI reads every clause against South African law — including the CPA, LRA, BCEA, and Rental Housing Act. No clause goes unchecked.</p>
+        </div>
+        <div class="step fade-up fade-up-delay-3">
+          <div class="step-number"><i class="fa-solid fa-file-circle-check"></i></div>
+          <h3>Get Your Risk Report</h3>
+          <p>Receive a plain English breakdown of every risk found, ranked by severity, with specific recommended actions you can act on immediately.</p>
+        </div>
+      </div>
+
+      <div class="video-placeholder fade-up">
+        <div class="play-btn"><i class="fa-solid fa-play" style="margin-left:4px"></i></div>
+        <p>Watch BORA analyse a contract in 60 seconds</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════
+       WHAT BORA ANALYSES
+  ═══════════════════════════════════ -->
+  <section id="about" class="bg-light">
+    <div class="container">
+      <div class="section-header fade-up">
+        <p class="section-label">What BORA Analyses</p>
+        <h2 class="section-heading">Built Specifically For South African Law</h2>
+        <p class="section-sub">Every analysis is run against the legislation that governs your life and business in South Africa — not generic international law.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card fade-up fade-up-delay-1">
+          <div class="feature-icon"><i class="fa-solid fa-handshake"></i></div>
+          <h3>Commercial Contracts</h3>
+          <p>Identifies asymmetrical liabilities, uncapped penalties, unfair termination clauses, and Consumer Protection Act violations in any commercial agreement — before you commit to them.</p>
+        </div>
+        <div class="feature-card fade-up fade-up-delay-2">
+          <div class="feature-icon"><i class="fa-solid fa-house"></i></div>
+          <h3>Lease Agreements</h3>
+          <p>Detects illegal clauses under the Rental Housing Act. Calculates maximum legal deposits. Flags landlord overreach instantly — protecting tenants and landlords alike.</p>
+        </div>
+        <div class="feature-card fade-up fade-up-delay-1">
+          <div class="feature-icon"><i class="fa-solid fa-user-tie"></i></div>
+          <h3>Employment Contracts</h3>
+          <p>Verifies BCEA and LRA compliance. Calculates potential CCMA financial exposure. Checks all eight procedural fairness requirements so nothing is left to chance.</p>
+        </div>
+        <div class="feature-card fade-up fade-up-delay-2">
+          <div class="feature-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+          <h3>General Documents</h3>
+          <p>Upload any document for a comprehensive risk scan. BORA identifies risks even in documents it has never seen before, adapting its analysis to the context of your agreement.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════
+       TESTIMONIALS
+  ═══════════════════════════════════ -->
+  <section id="testimonials">
+    <div class="container">
+      <div class="section-header fade-up">
+        <p class="section-label">Social Proof</p>
+        <h2 class="section-heading">What South African Professionals Say About BORA</h2>
+      </div>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card fade-up fade-up-delay-1">
+          <div class="testimonial-stars">★★★★★</div>
+          <div class="testimonial-quote">BORA found an uncapped penalty clause in our supplier contract that our previous legal review missed. It saved us from a potential R2.3 million liability.</div>
+          <div class="testimonial-author">Operations Director</div>
+          <div class="testimonial-title">Cape Town Manufacturing Co.</div>
+        </div>
+        <div class="testimonial-card fade-up fade-up-delay-2">
+          <div class="testimonial-stars">★★★★★</div>
+          <div class="testimonial-quote">I run a property portfolio of 14 units. BORA now reviews every lease before I sign. It has already flagged three illegal deposit clauses this month alone.</div>
+          <div class="testimonial-author">Property Investor</div>
+          <div class="testimonial-title">Johannesburg</div>
+        </div>
+        <div class="testimonial-card fade-up fade-up-delay-3">
+          <div class="testimonial-stars">★★★★★</div>
+          <div class="testimonial-quote">As an HR manager I use BORA for every employment contract we issue. The CCMA exposure calculator alone is worth every rand of the subscription.</div>
+          <div class="testimonial-author">HR Manager</div>
+          <div class="testimonial-title">Durban Logistics Company</div>
+        </div>
+      </div>
+      <p class="testimonials-note">Testimonials from beta users. Results may vary.</p>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════
+       PRICING
+  ═══════════════════════════════════ -->
+  <section id="pricing" class="bg-light">
+    <div class="container">
+      <div class="section-header fade-up">
+        <p class="section-label">Pricing</p>
+        <h2 class="section-heading">Simple, Transparent Pricing</h2>
+        <p class="section-sub">No hidden fees. No long-term contracts. Cancel anytime.</p>
+      </div>
+
+      <div class="pricing-banner fade-up">
+        <i class="fa-solid fa-tag"></i>
+        Save 20% with annual billing — switch anytime in your account settings
+      </div>
+
+      <div class="pricing-grid">
+
+        <!-- Free -->
+        <div class="pricing-card fade-up fade-up-delay-1">
+          <p class="pricing-plan">Free</p>
+          <div class="pricing-price">R0</div>
+          <div class="pricing-period">forever</div>
+          <div class="pricing-divider"></div>
+          <ul class="pricing-features">
+            <li><i class="fa-solid fa-check"></i> 1 free document analysis</li>
+            <li><i class="fa-solid fa-check"></i> Full on-screen results</li>
+            <li><i class="fa-solid fa-check"></i> Watermarked report</li>
+            <li><i class="fa-solid fa-check"></i> Email support</li>
+          </ul>
+          <!-- REPLACE WITH BORA APP URL -->
+          <a href=" https://bora-analysis.streamlit.app/?plan=free" class="btn btn-outline">Start Free</a>
+        </div>
+
+        <!-- Pay per document -->
+        <div class="pricing-card fade-up fade-up-delay-2">
+          <p class="pricing-plan">Pay Per Document</p>
+          <div class="pricing-price">R500</div>
+          <div class="pricing-period">once off</div>
+          <div class="pricing-divider"></div>
+          <ul class="pricing-features">
+            <li><i class="fa-solid fa-check"></i> Single document analysis</li>
+            <li><i class="fa-solid fa-check"></i> Full PDF report</li>
+            <li><i class="fa-solid fa-check"></i> No watermark</li>
+            <li><i class="fa-solid fa-check"></i> Email delivery</li>
+            <li><i class="fa-solid fa-check"></i> Valid for 7 days</li>
+          </ul>
+          <!-- REPLACE WITH BORA APP URL -->
+          <a href=" https://bora-analysis.streamlit.app/?plan=single" class="btn btn-navy">Analyse One Document</a>
+        </div>
+
+        <!-- Monthly (featured) -->
+        <div class="pricing-card featured fade-up fade-up-delay-3">
+          <div class="pricing-badge">⭐ Most Popular</div>
+          <p class="pricing-plan">Monthly</p>
+          <div class="pricing-price">R299</div>
+          <div class="pricing-period">per month</div>
+          <div class="pricing-divider"></div>
+          <ul class="pricing-features">
+            <li><i class="fa-solid fa-check"></i> Unlimited analyses</li>
+            <li><i class="fa-solid fa-check"></i> Full PDF reports</li>
+            <li><i class="fa-solid fa-check"></i> Priority processing</li>
+            <li><i class="fa-solid fa-check"></i> 30-day history</li>
+            <li><i class="fa-solid fa-check"></i> Email delivery</li>
+          </ul>
+          <!-- REPLACE WITH BORA APP URL -->
+          <a href=" https://bora-analysis.streamlit.app/?plan=monthly" class="btn btn-navy">Start Monthly Plan</a>
+        </div>
+
+        <!-- Business -->
+        <div class="pricing-card dark fade-up fade-up-delay-3">
+          <p class="pricing-plan">Business</p>
+          <div class="pricing-price">R1,499</div>
+          <div class="pricing-period">per month</div>
+          <div class="pricing-divider"></div>
+          <ul class="pricing-features">
+            <li><i class="fa-solid fa-check"></i> Everything in Monthly</li>
+            <li><i class="fa-solid fa-check"></i> Up to 5 users</li>
+            <li><i class="fa-solid fa-check"></i> API access</li>
+            <li><i class="fa-solid fa-check"></i> White label reports</li>
+            <li><i class="fa-solid fa-check"></i> 90-day history</li>
+            <li><i class="fa-solid fa-check"></i> Dedicated support</li>
+          </ul>
+          <a href="mailto:hello@bora.co.za?subject=Business Plan Enquiry" class="btn btn-outline-white">Contact Us</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════
+       FAQ
+  ═══════════════════════════════════ -->
+  <section id="faq">
+    <div class="container">
+      <div class="section-header fade-up">
+        <p class="section-label">FAQ</p>
+        <h2 class="section-heading">Frequently Asked Questions</h2>
+      </div>
+
+      <div class="faq-list">
+
+        <div class="faq-item fade-up">
+          <div class="faq-question">
+            Is BORA a substitute for a lawyer?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </div>
+          <div class="faq-answer">
+            <p>No. BORA is a risk identification tool that helps you understand what questions to ask a lawyer. For high-value contracts we always recommend professional legal advice. BORA helps you arrive at that conversation informed — so you spend less time on billable hours explaining the basics.</p>
+          </div>
+        </div>
+
+        <div class="faq-item fade-up">
+          <div class="faq-question">
+            Which South African laws does BORA reference?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </div>
+          <div class="faq-answer">
+            <p>BORA references the Consumer Protection Act (CPA), Labour Relations Act (LRA), Basic Conditions of Employment Act (BCEA), Rental Housing Act, and South African common law principles. Our legal database is regularly updated as legislation evolves.</p>
+          </div>
+        </div>
+
+        <div class="faq-item fade-up">
+          <div class="faq-question">
+            Is my document stored after analysis?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </div>
+          <div class="faq-answer">
+            <p>No. Documents are permanently deleted immediately after analysis is complete. We store only your risk report — never your original document. Your confidential business information never persists on our servers.</p>
+          </div>
+        </div>
+
+        <div class="faq-item fade-up">
+          <div class="faq-question">
+            How accurate is BORA?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </div>
+          <div class="faq-answer">
+            <p>BORA identifies risks with high accuracy but is not infallible. It is designed to catch what human eyes miss during a quick review. For critical contracts we recommend using BORA as a thorough first pass before professional legal review — giving your lawyer a pre-identified list of concerns to examine.</p>
+          </div>
+        </div>
+
+        <div class="faq-item fade-up">
+          <div class="faq-question">
+            Can BORA analyse documents in Afrikaans?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Currently BORA works best with English documents. Afrikaans support is coming in Q3 2026. If you would like to be notified when Afrikaans support launches, send us an email at hello@bora.co.za.</p>
+          </div>
+        </div>
+
+        <div class="faq-item fade-up">
+          <div class="faq-question">
+            How does BORA handle confidential documents?
+            <i class="fa-solid fa-chevron-down faq-chevron"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Documents are transmitted over encrypted connections, analysed in isolated environments, and permanently deleted after processing. We never train our AI on your documents. Your confidential agreements remain confidential.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════
+       FINAL CTA
+  ═══════════════════════════════════ -->
+  <section id="final-cta">
+    <div class="container">
+      <p class="section-label" style="color:var(--gold); text-align:center;">Don't Sign Blind</p>
+      <h2>Your Next Contract Could Be The Most Important Thing You Sign This Year.</h2>
+      <p>Analyse your first document free. No credit card required.</p>
+      <!-- REPLACE WITH BORA APP URL -->
+      <a href=" https://bora-analysis.streamlit.app/?plan=free" class="btn btn-gold btn-xl">
+        <i class="fa-solid fa-shield-halved"></i>
+        Analyse A Document Free Now
+      </a>
+      <small>Free analysis includes full on-screen results. No credit card required. Takes 60 seconds.</small>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════ -->
+  <footer id="contact">
+    <div class="container">
+      <div class="footer-grid">
+
+        <div class="footer-brand">
+          <span class="nav-logo">BORA</span>
+          <p class="footer-tagline">"Know what you're signing before you sign it."</p>
+          <p class="footer-desc">AI-powered contract analysis built for South Africa. We help small business owners, HR managers, property managers, and anyone who signs contracts understand their legal risk in plain English.</p>
+          <div class="footer-socials">
+            <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="#" aria-label="X / Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#">API Access</a></li>
+            <li><a href="#">Changelog</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Data Protection</a></li>
+            <li><a href="#">Cookie Policy</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col footer-contact">
+          <h4>Contact</h4>
+          <p><i class="fa-solid fa-envelope"></i> hello@bora.co.za</p>
+          <p><i class="fa-solid fa-location-dot"></i> South Africa</p>
+          <p><i class="fa-solid fa-clock"></i> Mon–Fri, 8am–6pm SAST</p>
+        </div>
+
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        © 2026 BORA. All rights reserved. BORA is not a law firm and does not provide legal advice.
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ═══════════════════════════════════
+       JAVASCRIPT
+  ═══════════════════════════════════ -->
+  <script>
+    // ── Hamburger menu ──
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+    });
+
+    // Close mobile menu when link clicked
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        hamburger.classList.remove('open');
+        mobileMenu.classList.remove('open');
+      });
+    });
+
+    // ── Navbar scroll shadow ──
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    // ── Active nav link on scroll ──
+    const sections = document.querySelectorAll('section[id], footer[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+          });
+        }
+      });
+    }, { threshold: 0.4 });
+
+    sections.forEach(s => sectionObserver.observe(s));
+
+    // ── Scroll fade-in animations ──
+    const fadeEls = document.querySelectorAll('.fade-up');
+    const fadeObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          fadeObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    fadeEls.forEach(el => fadeObserver.observe(el));
+
+    // ── FAQ accordion ──
+    document.querySelectorAll('.faq-question').forEach(question => {
+      question.addEventListener('click', () => {
+        const item = question.parentElement;
+        const isOpen = item.classList.contains('open');
+
+        // Close all
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+
+        // Open clicked (unless it was already open)
+        if (!isOpen) item.classList.add('open');
+      });
+    });
+
+    // ── Smooth scroll for anchor links ──
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          const offset = 80; // navbar height
+          const top = target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
